@@ -1,13 +1,15 @@
 {
   "name": "freshora-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Freshora Backend Server",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "seed": "node src/seed.js"
   },
   "keywords": [],
-  "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -19,5 +21,8 @@
     "mongoose": "^9.13.6",
     "nodemailer": "^11.1.0",
     "sslcommerz-lts": "^1.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
   }
 }
