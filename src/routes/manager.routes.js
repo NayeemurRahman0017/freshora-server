@@ -10,8 +10,15 @@ router.use(protect, authorize('manager'));
 router.get(
   '/store',
   asyncHandler(async (req, res) => {
-    const store = await Store.findById(req.user.store);
-    if (!store) throw httpError(404, 'No store assigned');
+    let store = req.user.store ? await Store.findById(req.user.store) : null;
+    if (!store) store = await Store.findOne({ manager: req.user._id });
+    // A manager without a store (e.g. the sign-up hook failed) gets one on demand
+    // so the dashboard keeps working.
+    if (!store) store = await Store.create({ name: `${req.user.name}'s Store`, manager: req.user._id });
+    if (!req.user.store || String(req.user.store) !== String(store._id)) {
+      req.user.store = store._id;
+      await req.user.save();
+    }
     res.json(store);
   })
 );

@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema(
     address: { type: String, default: '' },
     store: { type: mongoose.Schema.Types.ObjectId, ref: 'Store' },
     authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+    // Better Auth core field (mapped by the auth config); this app never runs a
+    // verification flow, so accounts are created already verified.
+    emailVerified: { type: Boolean, default: false },
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
   },
