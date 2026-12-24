@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Product from '../models/Product.js';
 import Store from '../models/Store.js';
+import Review from '../models/Review.js';
 import { protect, authorize } from '../middleware/auth.js';
 import { asyncHandler, httpError, escapeRegex } from '../utils/http.js';
 
@@ -140,8 +141,12 @@ router.put(
     const data = pick(req.body);
     if (data.discountPrice != null && data.discountPrice >= data.price)
       throw httpError(400, 'Discounted price must be lower than the regular price');
+    const previousName = product.name;
     product.set({ ...data, storeName: store.name });
     await product.save();
+    // Keep the denormalised product name on existing reviews in step with the rename.
+    if (product.name !== previousName)
+      await Review.updateMany({ product: product._id }, { productName: product.name });
     res.json({ message: 'Product updated successfully', product });
   })
 );
@@ -155,6 +160,8 @@ router.delete(
     if (!product) throw httpError(404, 'Product not found');
     if (String(product.store) !== String(req.user.store)) throw httpError(403, 'You can only manage products of your own store');
     await product.deleteOne();
+    // A deleted product must not leave orphaned reviews behind.
+    await Review.deleteMany({ product: product._id });
     res.json({ message: 'Product deleted' });
   })
 );

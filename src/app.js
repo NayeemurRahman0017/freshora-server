@@ -5,13 +5,16 @@ import { toNodeHandler } from 'better-auth/node';
 import { connectDB } from './config/db.js';
 import { auth } from './auth.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import { publicCache } from './middleware/cache.js';
 import authRoutes from './routes/auth.routes.js';
+import roleRoutes from './routes/role.routes.js';
 import productRoutes from './routes/product.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import orderRoutes from './routes/order.routes.js';
 import paymentRoutes from './routes/payment.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import managerRoutes from './routes/manager.routes.js';
+import reviewRoutes from './routes/review.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 
@@ -44,6 +47,8 @@ app.use((req, res, next) => {
 // Better Auth catch-all, which owns every other /api/auth/* path.
 // Better Auth must also be mounted before any body parser (it reads the stream).
 app.use('/api/auth/me', express.json({ limit: '8mb' }), authRoutes);
+// Must be registered before the Better Auth catch-all below, which owns /api/auth/*.
+app.use('/api/auth/role', express.json({ limit: '8mb' }), roleRoutes);
 app.all('/api/auth/*splat', toNodeHandler(auth));
 
 app.use(express.json({ limit: '8mb' }));
@@ -61,12 +66,18 @@ app.use(async (_req, _res, next) => {
   }
 });
 
-app.use('/api/products', productRoutes);
-app.use('/api/categories', categoryRoutes);
+// Public catalogue reads are identical for every visitor, so a short TTL cache
+// spares them a ~300ms round-trip to Atlas on each page load. /products/mine is
+// deliberately excluded — it is per-user.
+const catalogueCache = publicCache(15, (p) => p !== '/mine');
+
+app.use('/api/products', catalogueCache, productRoutes);
+app.use('/api/categories', publicCache(30), categoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/manager', managerRoutes);
+app.use('/api/reviews', publicCache(15, (p) => p === '/featured' || p.startsWith('/product/')), reviewRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/ai', aiRoutes);
 

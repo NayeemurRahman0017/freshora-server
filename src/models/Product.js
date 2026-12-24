@@ -15,9 +15,15 @@ const productSchema = new mongoose.Schema(
     finalPrice: { type: Number, index: true },
     discountPercent: { type: Number, default: 0 },
     stock: { type: Number, required: [true, 'Stock is required'], min: [0, 'Stock cannot be negative'], default: 0 },
+    // denormalised from the reviews collection so cards can show an average rating
+    rating: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
+
+// Every listing sorts newest-first — index it so the sort never scans.
+productSchema.index({ createdAt: -1 });
 
 productSchema.index({ name: 'text', description: 'text', category: 'text' });
 
