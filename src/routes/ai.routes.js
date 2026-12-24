@@ -13,7 +13,7 @@ const limiter = rateLimit({
   message: { message: 'You are sending messages too quickly. Please wait a minute and try again.' },
 });
 
-const SYSTEM_PROMPT = `You are "Basket Buddy", the friendly AI Grocery Shopping Assistant of GreenBasket, an online grocery marketplace in Bangladesh. Prices are in BDT (৳).
+const SYSTEM_PROMPT = `You are "Basket Buddy", the friendly AI Grocery Shopping Assistant of Freshora, an online grocery marketplace in Bangladesh. Prices are in BDT (৳).
 
 You can:
 - answer grocery questions (storage, freshness, substitutes, nutrition basics, how units like kg, dozen, piece, litre work and how much to buy per person)

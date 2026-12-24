@@ -96,7 +96,7 @@ router.post(
         fail_url: `${server}/api/payment/fail/${order.transactionId}`,
         cancel_url: `${server}/api/payment/cancel/${order.transactionId}`,
         shipping_method: 'Courier',
-        product_name: `GreenBasket order ${order.orderNumber}`,
+        product_name: `Freshora order ${order.orderNumber}`,
         product_category: 'Grocery',
         product_profile: 'general',
         cus_name: delivery.name,

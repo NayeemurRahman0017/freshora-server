@@ -62,9 +62,9 @@ export const auth = betterAuth({
       const link = `${clientUrl()}/reset-password/${token}`;
       await sendMail({
         to: user.email,
-        subject: 'Reset your GreenBasket password',
+        subject: 'Reset your Freshora password',
         text: `Reset your password using this link (valid for 30 minutes): ${link}`,
-        html: `<p>Hi ${user.name},</p><p>Click <a href="${link}">here</a> to reset your GreenBasket password. The link is valid for 30 minutes.</p>`,
+        html: `<p>Hi ${user.name},</p><p>Click <a href="${link}">here</a> to reset your Freshora password. The link is valid for 30 minutes.</p>`,
       });
     },
   },
