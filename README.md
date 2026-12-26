@@ -19,7 +19,7 @@ This repository is the **Express + MongoDB API** that powers Freshora. The React
 - **Payments** — SSLCommerz gateway integration with server-side `val_id` validation, `/success`, `/fail` and `/cancel` callbacks, transaction id + payment status + paid-at persisted in MongoDB.
 - **Admin analytics** built on MongoDB aggregation pipelines (`$facet`, `$group`, `$match`, `$dateToString`) for customer/manager/store/product/order counts, pending vs delivered orders, revenue and a 7-day revenue chart.
 - **Manager & customer dashboard statistics** generated the same way — no hard-coded numbers anywhere.
-- **AI grocery assistant** — a Gemini-powered chat endpoint with a grocery-specific system prompt that receives the live product catalogue, so it can suggest products, alternatives, weekly shopping lists and meal-based baskets. Handles missing keys (503), rate limits (429) and timeouts (504).
+- **AI grocery assistant** — a Gemini-powered chat endpoint with a grocery-specific system prompt that receives the live product catalogue, so it can suggest products, alternatives, weekly shopping lists and meal-based baskets. Handles missing keys (503), rate limits (429) and timeouts (504). Free-tier friendly: replies are cached for 10 minutes, identical concurrent requests share one upstream call, and a cooldown skips calls that would 429 anyway while telling users the exact retry time.
 - **Product image upload** through the server (IMGBB), so no credentials ever reach the browser.
 - **Mail** — password-reset mail is sent through SMTP; when SMTP is not configured the endpoint degrades gracefully instead of failing.
 - **Production hardening** — CORS restricted to configured origins, `trust proxy` for correct protocol detection behind the proxy, structured 404/500 error handling, rate limiting, and a serverless-friendly cached database connection.
@@ -54,7 +54,8 @@ Set these in **Vercel → Project → Settings → Environment Variables** (a lo
 | `BETTER_AUTH_SECRET` | ✅ | Long random string (separate from `JWT_SECRET`). |
 | `GOOGLE_CLIENT_ID` | ⬜ | Google OAuth web client ID. Leaving it empty disables the Google button. |
 | `GEMINI_API_KEY` | ⬜ | Google AI Studio key for the AI assistant. Leaving it empty returns `503`. |
-| `GEMINI_MODEL` | ⬜ | Defaults to `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | ⬜ | Defaults to `gemini-3.5-flash-lite` (faster responses). |
+| `GEMINI_TIMEOUT_MS` | ⬜ | Upstream Gemini request timeout in ms. Defaults to `45000`. |
 | `SSLCZ_STORE_ID` / `SSLCZ_STORE_PASSWORD` / `SSLCZ_IS_LIVE` | ⬜ | SSLCommerz credentials; keep `SSLCZ_IS_LIVE=false` while testing. |
 | `IMGBB_API_KEY` | ⬜ | Server-side image hosting for product photos. |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `MAIL_FROM` | ⬜ | **Intentionally left empty** — the Forgot Password flow and page work, only the e-mail delivery is skipped and the link is logged instead. |
