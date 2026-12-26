@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "migrate:auth": "node src/migrate-auth.js"
+    "migrate:auth": "node src/migrate-auth.js",
+    "admin:create": "node src/create-admin.js"
   },
   "keywords": [],
   "dependencies": {
