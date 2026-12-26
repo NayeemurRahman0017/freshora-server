@@ -95,6 +95,7 @@ router.post(
         success_url: `${server}/api/payment/success/${order.transactionId}`,
         fail_url: `${server}/api/payment/fail/${order.transactionId}`,
         cancel_url: `${server}/api/payment/cancel/${order.transactionId}`,
+        ipn_url: `${server}/api/payment/ipn`,
         shipping_method: 'Courier',
         product_name: `Freshora order ${order.orderNumber}`,
         product_category: 'Grocery',
