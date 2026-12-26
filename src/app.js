@@ -26,18 +26,21 @@ const allowed = (process.env.CLIENT_URL || 'http://localhost:5173')
   .map((s) => s.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, cb) => (!origin || allowed.includes(origin) ? cb(null, true) : cb(new Error('Not allowed by CORS'))),
-    credentials: true,
-  })
-);
+// SSLCommerz posts its callbacks from its own origin. They use no cookies and are
+// verified against the gateway, so they skip both origin checks below.
+const isGatewayCallback = (req) => req.path.startsWith('/api/payment/');
+
+const corsCheck = cors({
+  origin: (origin, cb) => (!origin || allowed.includes(origin) ? cb(null, true) : cb(new Error('Not allowed by CORS'))),
+  credentials: true,
+});
+app.use((req, res, next) => (isGatewayCallback(req) ? next() : corsCheck(req, res, next)));
 
 // Sessions now travel in cookies, so state-changing requests must come from our
 // own front-end. Browsers always send Origin on cross-site POST/PUT/DELETE.
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 app.use((req, res, next) => {
-  if (SAFE_METHODS.has(req.method)) return next();
+  if (SAFE_METHODS.has(req.method) || isGatewayCallback(req)) return next();
   const origin = req.headers.origin;
   if (!origin || allowed.includes(origin.replace(/\/$/, ''))) return next();
   res.status(403).json({ message: 'Cross-origin request blocked' });
